@@ -106,12 +106,14 @@ namespace RedRunner.Utilities
 			} else if (m_CurrentPoint.Current.moveType == PathPoint.MoveType.SmoothDamp) {
 				transform.position = Vector3.SmoothDamp (transform.position, m_CurrentPoint.Current.transform.position, ref m_SmoothVelocity, m_CurrentPoint.Current.smoothTime);
 			} else if (m_CurrentPoint.Current.moveType == PathPoint.MoveType.Acceleration) {
-				Vector3 direction = (m_CurrentPoint.Current.transform.position - transform.position).normalized;
-				transform.position = Vector3.MoveTowards (transform.position, m_CurrentPoint.Current.transform.position, m_OverTimeSpeed);
-				m_OverTimeSpeed += m_CurrentPoint.Current.acceleration;
-				if (m_OverTimeSpeed > m_CurrentPoint.Current.maxSpeed) {
-					m_OverTimeSpeed = m_CurrentPoint.Current.maxSpeed;
-				}
+				m_OverTimeSpeed = Mathf.MoveTowards (
+					m_OverTimeSpeed,
+					m_CurrentPoint.Current.maxSpeed,
+					Mathf.Max (0f, m_CurrentPoint.Current.acceleration) * Time.deltaTime);
+				transform.position = Vector3.MoveTowards (
+					transform.position,
+					m_CurrentPoint.Current.transform.position,
+					m_OverTimeSpeed * Time.deltaTime);
 			}
 
 			var distanceSquared = (transform.position - m_CurrentPoint.Current.transform.position).sqrMagnitude;
